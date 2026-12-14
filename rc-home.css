@@ -2271,3 +2271,7 @@ body.rc-events-modal-open{
   .rc-actions{flex-direction:column;align-items:stretch;}
   .rc-btn{width:100%;}
 }
+
+.rc-empty-cta{
+  margin-top:20px;
+}

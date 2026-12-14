@@ -72,6 +72,15 @@
       .replace(/'/g, "&#39;");
   }
 
+  function safeUrl(value) {
+    try {
+      var url = new URL(String(value == null ? "" : value).trim());
+      return url.protocol === "https:" ? url.href : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
   function formatParts(iso, options) {
     return new Intl.DateTimeFormat(LOCALE, Object.assign({ timeZone: TZ }, options)).format(
       new Date(iso)
@@ -241,8 +250,8 @@
   }
 
   function ctaExternoHtml(evento) {
-    var reserva = (evento.urlReserva || "").trim();
-    var info = (evento.urlInformacion || "").trim();
+    var reserva = safeUrl(evento.urlReserva);
+    var info = safeUrl(evento.urlInformacion);
     var html = "";
     if (reserva) {
       html +=
@@ -309,9 +318,10 @@
     var modalidad = ETIQUETA_MODALIDAD[evento.modalidad] || "";
     setEventTitle(evento.titulo);
 
-    var media = evento.imagenUrl
+    var imagen = safeUrl(evento.imagenUrl);
+    var media = imagen
       ? '<div class="rc-events-modal-media"><img src="' +
-        escapeHtml(evento.imagenUrl) +
+        escapeHtml(imagen) +
         '" alt="Cartel de ' +
         escapeHtml(evento.titulo) +
         '" decoding="async"></div>'

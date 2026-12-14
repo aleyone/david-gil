@@ -35,6 +35,15 @@
       .replace(/'/g, "&#39;");
   }
 
+  function safeUrl(value) {
+    try {
+      var url = new URL(String(value == null ? "" : value).trim());
+      return url.protocol === "https:" ? url.href : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
   function formatParts(iso, options) {
     return new Intl.DateTimeFormat(LOCALE, Object.assign({ timeZone: TZ }, options)).format(
       new Date(iso)
@@ -166,8 +175,8 @@
   }
 
   function ctaExternoCardHtml(evento) {
-    var reserva = (evento.urlReserva || "").trim();
-    var info = (evento.urlInformacion || "").trim();
+    var reserva = safeUrl(evento.urlReserva);
+    var info = safeUrl(evento.urlInformacion);
     if (reserva) {
       return (
         '<a class="rc-btn rc-btn-gold" href="' +
@@ -211,9 +220,10 @@
     if (evento.destacado) classes += " is-featured";
     if (estaEnCurso(evento, ahora)) classes += " is-ongoing";
 
-    var media = evento.imagenUrl
+    var imagen = safeUrl(evento.imagenUrl);
+    var media = imagen
       ? '<div class="rc-agenda-media"><img src="' +
-        escapeHtml(evento.imagenUrl) +
+        escapeHtml(imagen) +
         '" alt="Cartel de ' +
         escapeHtml(evento.titulo) +
         '" loading="lazy" decoding="async" width="160" height="213"></div>'
@@ -341,7 +351,10 @@
 
   function renderEmpty() {
     listEl.innerHTML =
-      '<p class="rc-events-page-empty">No hay próximos encuentros publicados en este momento.</p>';
+      '<div class="rc-events-page-empty">' +
+      "<p>No hay próximos encuentros publicados en este momento. Si quieres que te avise cuando abra nuevas fechas, escríbeme.</p>" +
+      '<a class="rc-btn rc-btn-dark rc-empty-cta" href="mailto:aleyone@gmail.com?subject=Av%C3%ADsame%20de%20los%20pr%C3%B3ximos%20encuentros">Quiero que me avises</a>' +
+      "</div>";
   }
 
   function renderError() {
